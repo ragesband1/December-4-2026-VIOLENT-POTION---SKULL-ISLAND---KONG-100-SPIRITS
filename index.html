@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="tl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>VIOLENT POTION - SKULL ISLAND - KONG + 100 SPIRITS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#000;color:#fff;padding:10px}
+h1{text-align:center;color:#ff0000;font-size:24px}h1 span{color:#ff69b4}
+#top{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px}
+.card{background:#222;padding:10px;border-radius:12px;border:2px solid #ff69b4;text-align:center;min-width:100px}
+.card b{display:block;color:gold;font-size:16px}
+.card.red{border-color:red}.card.red b{color:red}
+#timerBar{width:100%;max-width:950px;height:22px;background:#333;border-radius:20px;margin:10px auto;overflow:hidden;border:2px solid gold}
+#timerFill{height:100%;background:linear-gradient(90deg,#ff69b4,gold,red);width:100%;transition:width 1s}
+#game{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:980px;margin:auto}
+#left,#right{background:#111;border:2px solid #333;border-radius:15px;padding:12px;width:470px}
+button{background:#ff0000;color:#fff;border:none;padding:12px 16px;border-radius:50px;font-weight:bold;cursor:pointer;margin:4px}
+button.green{background:#00ff00;color:#000} button.gold{background:gold;color:#000} button.pink{background:#ff69b4;color:#fff} button.blue{background:#00aaff;color:#fff}
+#kongArea{height:200px;background:#0a1a0a;border:2px solid red;border-radius:12px;text-align:center;position:relative;overflow:hidden;margin:8px 0}
+#kong{font-size:80px;cursor:pointer}
+#spirits{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-height:220px;overflow-y:auto}
+.spirit{background:#222;border:2px solid #444;border-radius:10px;padding:6px;text-align:center;font-size:11px;cursor:pointer}
+.spirit.asleep{border-color:blue;background:#001133}
+.spirit.awake{border-color:#ff69b4;background:#330022}
+.spirit.joined{border-color:#00ff00;background:#003300}
+#log{background:#111;height:110px;overflow-y:auto;padding:8px;font-size:12px;border-radius:10px;margin:8px 0}
+#deadScreen{position:fixed;inset:0;background:rgba(0,0,0,0.97);display:none;align-items:center;justify-content:center;z-index:999;text-align:center;padding:20px}
+#birkin{font-size:90px;animation:shake .3s infinite}
+@keyframes shake{0%{transform:translateX(0)}50%{transform:translateX(10px)}100%{transform:translateX(-10px)}}
+</style></head>
+<body>
+<h1>🧪 <span>VIOLENT POTION</span> 🧪<br><small>SKULL ISLAND - KONG + 100 SPIRITS - CONSENSUAL - TIMER!</small></h1>
+<p style="text-align:center;font-size:12px">Goal: Stage 1 patayin si Kong ng TULOG, i-extract heart potion sa veins / arteries nya. Stage 2: Gisingin mo 100 Spirits, kausapin mo, pag PUMAYAG sila, saka mo sila bibigyan ng potion. Hindi pwedeng pilitin pag tulog at walang alam. Pag gising si Kong o tinamaan ka ng Antidote Sword, magiging BIRKIN STAGE 5 ka na!</p>
+
+<div id="top">
+<div class="card">🧪 STAGE<b id="stage">1 - KONG</b></div>
+<div class="card">💗 LOVE POTION<b id="potion">0</b></div>
+<div class="card">💚 HEART POTION<b id="heart">0 / 5</b></div>
+<div class="card">👻 SPIRITS JOINED<b id="joined">0 / 100</b></div>
+<div class="card red">⏰ TIMER<b id="timer">180</b> sec</div>
+<div class="card red">❤️ LIFE<b id="hp">100%</b></div>
+<div class="card">⚔️ ANTIDOTE SWORDS<b id="swords">3</b></div>
+</div>
+<div id="timerBar"><div id="timerFill"></div></div>
+
+<div id="game">
+<div id="left">
+<h3 style="color:red">🦍 STAGE 1 - PATAYIN SI KONG NG TULOG!</h3>
+<p style="font-size:12px" id="kongStatus">Si Kong TULOG ngayon! 😴 Click mo sya para atakihin! Pero pag NAGISING sya, PATAY KA NA! Huwag mo sya gisingin ng malakas!</p>
+<div id="kongArea"><div id="kong" onclick="attackKong()">🦍</div><div>😴 TULOG SI KONG... <span id="kongHP">HP: 100</span></div><div id="swordArea" style="font-size:30px">⚔️ ⚔️ ⚔️ Antidote Swords ni Kong!</div></div>
+<div style="text-align:center">
+<button class="green" onclick="attackKong()">⚔️ ATAKE SI KONG NG TAHIMIK!</button>
+<button class="gold" onclick="extractPotion()">💗 EXTRACT HEART POTION - Veins / Arteries!</button>
+<button class="blue" onclick="speakAI('Violent Potion! Kill Kong while sleeping!')">🗣️ AI VOICE</button>
+<button onclick="enterVR()">🥽 VR UI</button>
+</div>
+<div id="log">👋 Welcome sa Violent Potion! Stage 1: Patayin mo si Kong ng tulog! Click mo sya ng dahan-dahan!</div>
+</div>
+
+<div id="right">
+<h3 style="color:#ff69b4">👻 STAGE 2 - 100 SPIRITS - KAUSAPIN, HINDI PILITIN!</h3>
+<p style="font-size:12px">Kailangan mo gisingin sila, kausapin, tanungin kung gusto nila sumama. Pag PUMAYAG, saka mo bigyan ng potion. Pag AYAW, hindi mo pwedeng pilitin. Pag binigyan mo sila ng tulog at walang alam, magiging Birkin Stage 5 ka!</p>
+<div style="text-align:center">
+<button class="pink" onclick="wakeAll()">⏰ GISINGIN LAHAT - KAUSAPIN!</button>
+<button class="green" onclick="askAll()">💬 TANUNGIN LAHAT - GUSTO NYO BA SUMAMA?</button>
+</div>
+<div id="spirits"></div>
+<p style="font-size:11px;text-align:center">Click mo spirit para gisingin at kausapin sya ng isa-isa. Pink = gising, Blue = tulog, Green = sumama na sayo!</p>
+</div>
+</div>
+
+<div id="deadScreen"><div>
+<div id="birkin">🧟‍♂️</div>
+<h1 style="color:red;font-size:35px">💀 PATAY KA NA! BIRKIN STAGE 5!</h1>
+<h2 style="color:#00ff00">🗣️ AI VOICE: NA-INJECT KA NG SERUM! NAGING BIRKIN STAGE 5 KA NA!</h2>
+<p id="deadText"></p>
+<button class="gold" onclick="resetGame()">🔄 ULIT - GOODLUCK!</button>
+</div></div>
+
+<script>
+let kongHP=100, kongSleeping=true, heart=0, potion=0, joined=0, hp=100, timer=180, timerInterval=null, stage=1, swords=3, spirits=[];
+let synth=window.speechSynthesis;
+function speakAI(t){synth.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='fil-PH';u.rate=1.05;synth.speak(u);}
+function log(t){let l=document.getElementById('log');l.innerHTML=t+"<br>"+l.innerHTML;}
+function playSound(f){try{let ctx=new (window.AudioContext||window.webkitAudioContext)();let o=ctx.createOscillator();let g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(f,ctx.currentTime);o.start();g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.3);o.stop(ctx.currentTime+0.3);}catch(e){}}
+function playGunshot(){try{let ctx=new (window.AudioContext||window.webkitAudioContext)();let o=ctx.createOscillator();let g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(1000,ctx.currentTime);o.frequency.setValueAtTime(50,ctx.currentTime+0.15);o.start();o.stop(ctx.currentTime+0.5);}catch(e){}}
+function initSpirits(){
+spirits=[];
+for(let i=0;i<100;i++){ spirits.push({id:i+1,name:"Spirit #"+(i+1),asleep:true,joined:false,agreed:false,emoji:["👻","🧚","🧝","🦋","🌸"][i%5]}); }
+}
+initSpirits();
+function update(){
+document.getElementById('stage').innerText=stage===1?"1 - KONG":"2 - 100 SPIRITS";
+document.getElementById('potion').innerText=potion;
+document.getElementById('heart').innerText=heart+" / 5";
+document.getElementById('joined').innerText=joined+" / 100";
+document.getElementById('timer').innerText=timer;
+document.getElementById('timerFill').style.width=(timer/180*100)+"%";
+document.getElementById('hp').innerText=hp+"%";
+document.getElementById('swords').innerText=swords;
+document.getElementById('kongHP').innerText="HP: "+kongHP;
+renderSpirits();
+}
+function renderSpirits(){
+let div=document.getElementById('spirits'); div.innerHTML='';
+spirits.forEach((s,i)=>{
+let cls=s.joined?'spirit joined':s.asleep?'spirit asleep':'spirit awake';
+let status=s.joined?'✅ SUMAMA NA!':s.asleep?'😴 TULOG - GISINGIN MO!':'👀 GISING - KAUSAPIN MO!';
+div.innerHTML+=`<div class="${cls}" onclick="talkSpirit(${i})">${s.emoji}<br>${s.name}<br><small>${status}</small></div>`;
+});
+}
+function startTimer(){
+if(timerInterval) return;
+timerInterval=setInterval(()=>{
+timer--; update();
+if(timer<=20 && timer>0){ playSound(1200); log(`⚠️ ${timer} sec na lang! Bilis!`); }
+if(timer<=0){ clearInterval(timerInterval); failGame("Naubos timer! Hindi mo natapos bago matapos timer!"); }
+},1000);
+}
+function attackKong(){
+startTimer();
+if(stage!==1){ log("Tapos na Stage 1! Stage 2 ka na!"); return; }
+if(!kongSleeping){ failGame("Gising si Kong! Patay ka na!"); return; }
+// 20% chance magising si Kong pag sobrang ingay
+if(Math.random()<0.15){
+kongSleeping=false;
+document.getElementById('kongStatus').innerText="😡 GISING NA SI KONG! PATAY KA NA!";
+document.getElementById('kong').innerText="🦍😡";
+log("😡 NAGISING SI KONG! PATAY KA NA!");
+failGame("Nagising si Kong habang inaatake mo sya!");
+return;
+}
+kongHP-=20; playSound(600);
+log(`⚔️ Inatake mo si Kong ng tahimik! -20 HP! HP nya: ${kongHP}`);
+document.getElementById('kong').innerText="🦍💤";
+if(kongHP<=0){
+log("🎉 PATAY NA SI KONG! Ngayon i-extract mo heart potion sa veins / arteries nya!");
+speakAI("Patay na si Kong! I-extract mo ang heart potion!");
+document.getElementById('kong').innerText="💀";
+}
+update();
+}
+function extractPotion(){
+if(kongHP>0){ log("❌ Buhay pa si Kong! Patayin mo muna sya ng tulog!"); return; }
+if(heart>=5){ log("✅ Na-extract mo na lahat! 5/5 Heart Potion! Naging Love Potion na sya! Stage 2 na!"); return; }
+heart++; potion+=10;
+log(`💗 Na-extract mo Heart Potion sa veins / arteries ni Kong! Heart: ${heart}/5 | Love Potion: ${potion}`);
+playSound(900); speakAI(`Na-extract mo ang heart potion! ${heart} out of 5!`);
+if(heart>=5){
+stage=2; log("🎉 NAGING LOVE POTION NA SYA! Stage 2 na! Gisingin mo 100 Spirits, kausapin mo, pag pumayag sila, saka mo bigyan!");
+speakAI("Naging love potion na! Stage 2 na! Kausapin mo ang 100 spirits!");
+}
+update();
+}
+function talkSpirit(i){
+startTimer();
+let s=spirits[i];
+if(s.joined){ log(`✅ Sumama na si ${s.name} sayo!`); return; }
+if(s.asleep){
+s.asleep=false; log(`⏰ Ginising mo si ${s.name}! Ngayon kausapin mo sya, tanungin kung gusto nya sumama. Huwag mo sya bigyan ng tulog at walang alam!`); playSound(700); update(); return;
+}
+// Gising na, kausapin
+if(stage<2){ log("❌ Stage 1 ka pa! Patayin mo muna si Kong at i-extract potion!"); return; }
+if(potion<=0){ log("❌ Walang potion! I-extract mo muna kay Kong!"); return; }
+// Consent check - 70% pumayag, 30% ayaw, hindi pwedeng pilitin
+let agreed=Math.random()<0.7;
+if(agreed){
+s.joined=true; s.agreed=true; joined++; potion--;
+log(`💗 PUMAYAG SI ${s.name}! Sumama na sya sayo ng kusa! Potion -1! Joined: ${joined}/100`);
+speakAI(`Pumayag si ${s.name}! Sumama na sya!`);
+playSound(1000);
+if(joined>=100){ winGame(); }
+}else{
+log(`🚫 AYAW NI ${s.name} SUMAMA! Hindi mo sya pwedeng pilitin! Kausapin mo ulit mamaya o humanap ka ng iba!`);
+speakAI(`Ayaw ni ${s.name}! Hindi mo sya pwedeng pilitin!`);
+}
+update();
+}
+function wakeAll(){
+spirits.forEach(s=>{ if(!s.joined) s.asleep=false; });
+log("⏰ Ginising mo lahat! Ngayon kausapin mo sila isa-isa, tanungin kung gusto nila sumama!");
+update();
+}
+function askAll(){
+if(stage<2){ log("Stage 1 ka pa!"); return; }
+let count=0;
+spirits.forEach(s=>{
+if(!s.joined && !s.asleep && potion>0 && Math.random()<0.5){ s.joined=true; joined++; potion--; count++; }
+});
+log(`💬 Tinanong mo lahat! ${count} ang pumayag at sumama sayo! Joined: ${joined}/100`);
+update();
+if(joined>=100) winGame();
+}
+function failGame(reason){
+clearInterval(timerInterval);
+playGunshot();
+ // Antidote sword hit - naging Birkin Stage 5
+hp=0;
+document.getElementById('deadScreen').style.display='flex';
+document.getElementById('deadText').innerHTML=`${reason}<br><br>⚔️ Tinamaan ka ng Antidote Swords ni Kong! Na-inject ka ng serum!<br>🧟 NAGING BIRKIN STAGE 5 KA NA KAAGAD! Nakakatakot na monster sa Resident Evil 2026!<br><br>Goodluck sana hindi ka mamatay para ma-inject ng serum at maamoy bago ka maging Stage 5 Birkin! Pero naging Stage 5 ka na!`;
+speakAI('Patay ka na! Na-inject ka ng serum! Naging Birkin Stage 5 ka na!');
+update();
+}
+function winGame(){
+clearInterval(timerInterval);
+log("🏆 PANALO KA! 100 Spirits sumama sayo ng kusa! Hindi mo sila pinilit!");
+speakAI('Panalo ka! 100 spirits sumama sayo ng kusa!');
+alert("🏆 PANALO KA! 100 Spirits sumama sayo ng kusa! Naging Love Potion na yung Violent Potion mo! Hindi ka naging Birkin Stage 5!");
+}
+function enterVR(){
+document.body.style.background='linear-gradient(45deg,#000,#1a0000,#000)';
+speakAI('VR mode! Nasa Skull Island ka na!');
+window.addEventListener('deviceorientation',e=>{let x=e.gamma||0; document.body.style.transform=`perspective(800px) rotateY(${x*0.4}deg)`;});
+}
+function resetGame(){
+kongHP=100; kongSleeping=true; heart=0; potion=0; joined=0; hp=100; timer=180; stage=1; swords=3;
+if(timerInterval){ clearInterval(timerInterval); timerInterval=null; }
+initSpirits();
+document.getElementById('deadScreen').style.display='none';
+document.getElementById('kong').innerText="🦍";
+document.getElementById('kongStatus').innerText="Si Kong TULOG ngayon! 😴 Click mo sya para atakihin!";
+log("🔄 Bagong laro! Stage 1 ulit! Goodluck!");
+update();
+}
+update();
+</script>
+</body></html>
